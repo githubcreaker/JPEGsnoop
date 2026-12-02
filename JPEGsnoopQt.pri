@@ -14,11 +14,17 @@ CONFIG += c++17
 # Clang drops a -I/-F path that is also given as -isystem/-iframework,
 # so mark the exact paths qmake uses as system paths. Homebrew Qt uses
 # include/QtX symlinks; the official Qt installer uses framework Headers.
+# Qt 6.12.1 also adds the QtX.framework folder itself (QTBUG-152104), which
+# holds the library binary QtX: marked last, after the folders above, so
+# #include <QtWidgets> still finds the header, not the binary.
 macx{
     QMAKE_CXXFLAGS += -iframework $$[QT_INSTALL_LIBS]
     for(mod, $$list(QtCore QtGui QtWidgets QtPrintSupport)) {
         exists($$[QT_INSTALL_HEADERS]/$$mod): QMAKE_CXXFLAGS += -isystem $$[QT_INSTALL_HEADERS]/$$mod
         exists($$[QT_INSTALL_LIBS]/$${mod}.framework/Headers): QMAKE_CXXFLAGS += -isystem $$[QT_INSTALL_LIBS]/$${mod}.framework/Headers
+    }
+    for(mod, $$list(QtCore QtGui QtWidgets QtPrintSupport)) {
+        exists($$[QT_INSTALL_LIBS]/$${mod}.framework): QMAKE_CXXFLAGS += -isystem $$[QT_INSTALL_LIBS]/$${mod}.framework
     }
 }
 
